@@ -24,7 +24,8 @@
   <a href="#performance">Results</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#citation">BibTeX</a>
+  <a href="#citation">BibTeX</a> ·
+  <a href="#related-publications">Related publications</a>
 </p>
 
 > **Publication:** Available online 14 July 2025; published in Image and Vision Computing, volume 162 (October 2025), article 105648.
@@ -266,6 +267,33 @@ The software license will be specified with the implementation. Dataset usage te
   pages   = {105648},
   year    = {2025},
   doi     = {10.1016/j.imavis.2025.105648}
+}
+```
+
+## Related publications
+
+Explore our related polyp segmentation research:
+
+### AAPCNet
+
+**Attention-Guided Asymmetric Multiscale Polyp Segmentation Network**
+
+Mukhtiar Khan, Shujun Fu, and Inam Ullah. *IEEE Transactions on Instrumentation and Measurement*, vol. 74, article 5023015 (2025).
+
+[Paper / DOI](https://doi.org/10.1109/TIM.2025.3550626) · [Source code and results](https://github.com/Mkhan143/AAPCNet)
+
+#### BibTeX citation for AAPCNet
+
+```bibtex
+@article{khan2025aapcnet,
+  author  = {Khan, Mukhtiar and Fu, Shujun and Ullah, Inam},
+  title   = {Attention-Guided Asymmetric Multiscale Polyp Segmentation Network},
+  journal = {IEEE Transactions on Instrumentation and Measurement},
+  year    = {2025},
+  volume  = {74},
+  pages   = {1--15},
+  doi     = {10.1109/TIM.2025.3550626},
+  note    = {Article 5023015}
 }
 ```
 
