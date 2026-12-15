@@ -42,22 +42,6 @@ ADPNet is a hybrid convolutional–transformer encoder–decoder designed for bi
 - A boundary-sensitive objective combines weighted focal and weighted IoU losses.
 - Evaluation covers in-domain segmentation, unseen-dataset generalization, cross-dataset transfer and component ablation.
 
-## Architecture
-
-```mermaid
-flowchart TD
-    A[RGB colonoscopy image] --> B[ResNet-101 encoder]
-    B --> C[ASAPM]
-    B --> D[DCTM]
-    C --> E[Concatenate bridge features]
-    D --> E
-    E --> F[Progressive decoder]
-    B -->|Multilevel skip features| F
-    F --> G[1 × 1 convolution and sigmoid]
-    G --> H[Polyp probability map]
-```
-
-Conceptual summary based on Figure 1 and Section 3 of the paper. See the published article for the full architecture and module diagrams (Figures 1–4).
 
 | Component | Function |
 | --- | --- |
