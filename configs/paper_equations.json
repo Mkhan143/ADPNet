@@ -1,0 +1,13 @@
+{
+  "size": 256,
+  "batch_size": 16,
+  "epochs": 128,
+  "lr": 0.0001,
+  "seed": 42,
+  "loss": "paper_equations",
+  "selection": "val",
+  "legacy_mask": false,
+  "historical_logit_threshold": false,
+  "color": "bgr",
+  "attention_mode": "spatial"
+}

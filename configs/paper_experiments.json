@@ -1,0 +1,420 @@
+{
+  "notes": "Candidate mappings for Tables 2–6; confirm training sources, exact partitions, checkpoint provenance and attention mode. Table 4 ETIS mDice 0.76 and Table 6 0.77 retained separately. The ablation replacement modules are reconstructed, not original. Checkpoint filenames are placeholders.",
+  "datasets": {
+    "Kvasir_train": {
+      "images": "Kvasir/train/images",
+      "masks": "Kvasir/train/masks",
+      "count": 900
+    },
+    "Kvasir_test": {
+      "images": "Kvasir/test/images",
+      "masks": "Kvasir/test/masks",
+      "count": 100
+    },
+    "ClinicDB_train": {
+      "images": "ClinicDB/train/images",
+      "masks": "ClinicDB/train/masks",
+      "count": 550
+    },
+    "ClinicDB_test": {
+      "images": "ClinicDB/test/images",
+      "masks": "ClinicDB/test/masks",
+      "count": 62
+    },
+    "ClinicDB_full": {
+      "images": "ClinicDB/full/images",
+      "masks": "ClinicDB/full/masks",
+      "count": 612
+    },
+    "ColonDB": {
+      "images": "ColonDB/images",
+      "masks": "ColonDB/masks",
+      "count": 380
+    },
+    "ETIS": {
+      "images": "ETIS/images",
+      "masks": "ETIS/masks",
+      "count": 196
+    },
+    "CVC-T": {
+      "images": "CVC-T/images",
+      "masks": "CVC-T/masks",
+      "count": 60
+    }
+  },
+  "jobs": [
+    {
+      "id": "main",
+      "variant": "full",
+      "train": [
+        "Kvasir_train",
+        "ClinicDB_train"
+      ],
+      "targets": [
+        {
+          "dataset": "ClinicDB_test",
+          "rows": [
+            {
+              "table": "2",
+              "reference": {
+                "dice": 0.94,
+                "iou": 0.89,
+                "recall": 0.95,
+                "precision": 0.96
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "Kvasir_test",
+          "rows": [
+            {
+              "table": "3",
+              "reference": {
+                "dice": 0.92,
+                "iou": 0.87,
+                "recall": 0.95,
+                "precision": 0.92
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ColonDB",
+          "rows": [
+            {
+              "table": "4",
+              "reference": {
+                "dice": 0.79,
+                "iou": 0.72,
+                "recall": 0.83,
+                "precision": 0.82
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ETIS",
+          "rows": [
+            {
+              "table": "4",
+              "reference": {
+                "dice": 0.76,
+                "iou": 0.67,
+                "recall": 0.85,
+                "precision": 0.72
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "CVC-T",
+          "rows": [
+            {
+              "table": "4",
+              "reference": {
+                "dice": 0.9,
+                "iou": 0.83,
+                "recall": 0.96,
+                "precision": 0.86
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "main.pth"
+    },
+    {
+      "id": "colon_to_clinic",
+      "variant": "full",
+      "train": [
+        "ColonDB"
+      ],
+      "targets": [
+        {
+          "dataset": "ClinicDB_full",
+          "rows": [
+            {
+              "table": "5",
+              "reference": {
+                "dice": 0.82,
+                "iou": 0.74,
+                "recall": 0.84,
+                "precision": 0.87
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "colon_to_clinic.pth"
+    },
+    {
+      "id": "colon_etis_to_clinic",
+      "variant": "full",
+      "train": [
+        "ColonDB",
+        "ETIS"
+      ],
+      "targets": [
+        {
+          "dataset": "ClinicDB_full",
+          "rows": [
+            {
+              "table": "5",
+              "reference": {
+                "dice": 0.77,
+                "iou": 0.69,
+                "recall": 0.77,
+                "precision": 0.85
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "colon_etis_to_clinic.pth"
+    },
+    {
+      "id": "ablation_baseline",
+      "variant": "baseline",
+      "train": [
+        "Kvasir_train",
+        "ClinicDB_train"
+      ],
+      "targets": [
+        {
+          "dataset": "Kvasir_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.9,
+                "iou": 0.85
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ClinicDB_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.9,
+                "iou": 0.84
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ColonDB",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.71,
+                "iou": 0.64
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ETIS",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.65,
+                "iou": 0.59
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "ablation_baseline.pth"
+    },
+    {
+      "id": "ablation_without_asapm",
+      "variant": "without_asapm",
+      "train": [
+        "Kvasir_train",
+        "ClinicDB_train"
+      ],
+      "targets": [
+        {
+          "dataset": "Kvasir_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.9,
+                "iou": 0.85
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ClinicDB_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.92,
+                "iou": 0.87
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ColonDB",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.75,
+                "iou": 0.67
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ETIS",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.68,
+                "iou": 0.59
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "ablation_without_asapm.pth"
+    },
+    {
+      "id": "ablation_without_dctm",
+      "variant": "without_dctm",
+      "train": [
+        "Kvasir_train",
+        "ClinicDB_train"
+      ],
+      "targets": [
+        {
+          "dataset": "Kvasir_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.91,
+                "iou": 0.86
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ClinicDB_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.92,
+                "iou": 0.86
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ColonDB",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.73,
+                "iou": 0.66
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ETIS",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.68,
+                "iou": 0.59
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "ablation_without_dctm.pth"
+    },
+    {
+      "id": "ablation_full",
+      "variant": "full",
+      "train": [
+        "Kvasir_train",
+        "ClinicDB_train"
+      ],
+      "targets": [
+        {
+          "dataset": "Kvasir_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.92,
+                "iou": 0.87
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ClinicDB_test",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.94,
+                "iou": 0.89
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ColonDB",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.79,
+                "iou": 0.72
+              }
+            }
+          ]
+        },
+        {
+          "dataset": "ETIS",
+          "rows": [
+            {
+              "table": "6",
+              "reference": {
+                "dice": 0.77,
+                "iou": 0.67
+              }
+            }
+          ]
+        }
+      ],
+      "attention_mode": "historical",
+      "checkpoint": "ablation_full.pth"
+    }
+  ]
+}

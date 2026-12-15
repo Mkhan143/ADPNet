@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the published ADPNet article."
+title: "ADPNet: Attention-Driven Dual-Path Network for automated polyp segmentation in colonoscopy"
+authors:
+  - family-names: Khan
+    given-names: Mukhtiar
+  - family-names: Ullah
+    given-names: Inam
+  - family-names: Khan
+    given-names: Nadeem
+  - family-names: Hussain
+    given-names: Sumaira
+  - family-names: Khattak
+    given-names: Muhammad Ilyas
+doi: 10.1016/j.imavis.2025.105648
+repository-code: "https://github.com/Mkhan143/ADPNet"

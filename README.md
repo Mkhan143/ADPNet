@@ -29,7 +29,7 @@
 
 > **Publication:** Available online 14 July 2025; published in Image and Vision Computing, volume 162 (October 2025), article 105648.
 >
-> **Release status:** The paper is published. The authors' implementation, checkpoints, and exact split manifests are pending upload. The instructions below describe the published experimental settings and the planned release workflow.
+> **Release status:** Source-derived ADPNet implementation, training, evaluation and reproduction scripts are available. Original trained checkpoints and exact historical split manifests remain unavailable; the published numerical results have not yet been independently reproduced. See [release notes](RELEASE_NOTES.md) for differences between the supplied source and the paper.
 
 ## Overview
 
@@ -168,72 +168,84 @@ Each cell reports mDice / mIoU.
 
 The baseline substitutes both bridge modules with simpler convolutions. The ablations examine each module individually. The published discussion identifies domain shift, very small polyps, bubbles and lack of temporal information as remaining limitations. Parameter counts, FLOPs and measured inference latency are not specified here because the article does not provide a corresponding quantitative benchmark.
 
-## Requirements
+## Prediction masks and comparative results
 
-Preliminary environment guide (not a tested dependency lockfile):
+**[Download ADPNet prediction and comparative results (Google Drive)](https://drive.google.com/file/d/1T0PA5XfRO3lF3i0r2EBvmnSFaP1f6NSA/view?usp=sharing)**
 
-| Component | Purpose |
-| --- | --- |
-| Python 3 | Runtime |
-| PyTorch | Model implementation and training |
-| torchvision | ResNet and image transforms, subject to code verification |
-| NumPy | Numerical arrays |
-| Pillow or OpenCV | Image and mask loading |
-| Matplotlib | Visualization |
-| CUDA-compatible PyTorch | Recommended for GPU training |
+The saved results are shared by the authors for comparative evaluation, quantitative metrics and visualization. See [results/README.md](results/README.md) for evaluation notes. The archive's exact model list and contents have not been independently verified.
 
-Exact versions and hardware requirements will be established from the provided code. The TITAN RTX is the reported training device, not a minimum requirement.
-
-## Installation
-
-### 1. Clone the repository
+## Requirements and installation
 
 ```bash
 git clone https://github.com/Mkhan143/ADPNet.git
 cd ADPNet
-```
-
-### 2. Prepare an isolated Python environment
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-```
-
-On Windows, use the corresponding activation script. See the [official PyTorch installation guide](https://pytorch.org/get-started/locally/) for compatible accelerator builds.
-
-### 3. Install dependencies once code is released
-
-```bash
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-This last command is a planned release instruction. The requirements file, executable scripts and weights are not yet available as part of this documentation release.
+Choose compatible PyTorch and torchvision wheels for your hardware. The dependency ranges are not a historical lockfile. Six unit tests passed locally on CPU; see [VERIFICATION.md](VERIFICATION.md).
 
 ## Getting started
 
-1. Download the benchmark images and corresponding segmentation masks from the source links above.
-2. Prepare the train/test partitions for the desired experiment and keep the held-out test sets separate.
-3. Resize images and masks to 256 × 256; use label-preserving interpolation for masks and synchronized geometric augmentation during training.
-4. Initialize the ResNet-101 encoder, parallel ASAPM and DCTM bridge, and gated decoder.
-5. Train using the reported Adam and weighted focal–IoU configuration.
-6. Load a trained checkpoint and obtain a sigmoid probability map for each input image.
-7. Generate masks using the verified evaluation threshold and calculate mDice, mIoU, recall and precision against the reference masks.
+### Model API
 
-This is a conceptual workflow, not a runnable inference API. Exact paths, commands, checkpoint formats and thresholds will be added after the implementation is supplied. ADPNet is intended for research, not clinical diagnosis.
+```python
+import torch
+from models import ADPNet
+
+model = ADPNet().eval()
+with torch.inference_mode():
+    logits = model(torch.rand(1, 3, 256, 256))
+    probabilities = logits.sigmoid()
+```
+
+This uses random weights, not a trained segmentation model. Historical mode preserves the uploaded DCTM implementation. The corrected spatial-token mode is a distinct experimental option, not a verified reproduction. See [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+### Training
+
+```bash
+python train.py --config configs/historical.json --train-images data/Kvasir/train/images --train-masks data/Kvasir/train/masks --pretrained --device cuda:0 --output runs/kvasir_historical
+```
+
+The historical configuration uses the supplied HybridLoss and 208 epochs. The paper-equation configuration uses weighted focal plus weighted IoU, 128 epochs, and the separately identified spatial-attention correction; it requires an independent validation partition. These options must not be conflated with the published training history. Use `--backbone-weights PATH` for a recovered local ResNet-101 checkpoint instead of downloading weights.
+
+### Evaluation
+
+```bash
+python test.py --images data/Kvasir/test/images --masks data/Kvasir/test/masks --checkpoint runs/kvasir_historical/best.pth --legacy-mask --attention-mode historical --device cuda:0 --save-probabilities --output runs/kvasir_test
+python inference.py --image sample.jpg --checkpoint runs/kvasir_historical/best.pth --output prediction.png
+python reproduce.py --manifest configs/paper_experiments.json --mode check
+```
+
+For full protocols, see [REPRODUCTION.md](REPRODUCTION.md). Original trained weights and exact partitions are required for historical reproduction.
+
+## Source code
+
+| File | Purpose |
+| --- | --- |
+| [models/adpnet.py](models/adpnet.py) | ResNet-101, ASAPM, DCTM and gated PixelShuffle decoder |
+| [train.py](train.py) | Configurable training |
+| [test.py](test.py) | Checkpoint evaluation and mask export |
+| [inference.py](inference.py) | Single-image inference |
+| [reproduce.py](reproduce.py) | Experiment runner for Tables 2–6 |
+| [losses.py](losses.py) | Historical and paper-equation objectives |
+| [scripts/evaluate_predictions.py](scripts/evaluate_predictions.py) | Saved-mask evaluation |
+| [scripts/](scripts/) | Plotting, qualitative comparison and checkpoint utilities |
+| [tests/](tests/) | Automated tests |
 
 ## Code and model availability
 
-- [x] Published paper and citation
-- [x] Architecture overview and methodological documentation
-- [x] Dataset source links and published split counts
-- [x] Reported benchmark and ablation results
-- [ ] Source implementation and tested dependency manifest
-- [ ] Exact dataset split manifests
-- [ ] Training and evaluation scripts
-- [ ] Model checkpoints, subject to availability
-- [ ] Runnable inference examples
+- [x] Published paper, architecture and dataset documentation
+- [x] Source-derived ADPNet implementation and dependency guide
+- [x] Training, evaluation, inference and reproduction scripts
+- [x] Prediction results download link and automated tests
+- [ ] Original trained ADPNet checkpoints
+- [ ] Exact historical dataset split manifests
+- [ ] Authenticated original ablation implementations and verified reproduction of published results
+
+ADPNet is a research implementation, not a clinical diagnostic tool.
 
 ## Acknowledgements
 
