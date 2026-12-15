@@ -43,6 +43,14 @@ ADPNet is a hybrid convolutional–transformer encoder–decoder designed for bi
 - Evaluation covers in-domain segmentation, unseen-dataset generalization, cross-dataset transfer and component ablation.
 
 
+## Architecture
+
+<p align="center">
+  <img src="1-s2.0-S0262885625002367-gr1.jpg" alt="Overall architecture of ADPNet" width="100%">
+</p>
+
+<p align="center"><em>Overall architecture of ADPNet.</em></p>
+
 | Component | Function |
 | --- | --- |
 | ResNet-101 | Extracts hierarchical image representations. |
@@ -233,7 +241,7 @@ We thank the developers and researchers behind ResNet, DeepLab, the Transformer 
 
 ## License
 
-The software license will be specified with the implementation. Dataset usage terms and publisher copyright apply independently. The publisher's PDF and figures are not redistributed here.
+The software license will be specified with the implementation. Dataset usage terms and publisher copyright apply independently. The publisher's full PDF is not redistributed here. The architecture figure is provided for research reference; applicable copyright and reuse terms remain in effect.
 
 ## Citation
 
